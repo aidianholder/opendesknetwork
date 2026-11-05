@@ -9,7 +9,7 @@
  */
 
 $odn_site_example = 'yourname.' . preg_replace( '/^www\./', '', get_network()->domain );
-$odn_max_upload   = size_format( wp_max_upload_size(), 1 );
+$odn_max_upload   = str_replace( '.0 ', ' ', size_format( wp_max_upload_size(), 1 ) );
 
 $odn_h2 = function ( $id, $text ) {
 	printf( "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\" id=\"%s\">%s</h2>\n<!-- /wp:heading -->\n\n", esc_attr( $id ), wp_kses_post( $text ) );
@@ -91,7 +91,7 @@ $odn_list(
 );
 $odn_p( 'Your latest story also appears next to your name on the network’s front page. That list can take up to 15 minutes to update.' );
 $odn_h3( 'Images and other uploads' );
-$odn_p( 'Each file can be up to <strong>' . esc_html( $odn_max_upload ) . '</strong>. Phone photos are often bigger than that, so resize them first; about 2,000 pixels wide is plenty.' );
+$odn_p( 'Each file can be up to <strong>' . esc_html( $odn_max_upload ) . '</strong>. If a photo is bigger than that, resize it first; about 2,000 pixels wide is plenty for the web.' );
 $odn_h3( 'Video and other embeds' );
 $odn_p( 'Paste a link to a YouTube video, a social post or similar on its own line and it will embed. Scripts and raw embed code pasted into a story are removed when you save, to keep the network secure. If you need something that link embeds can’t do, ask the network team.' );
 $odn_h3( 'Add a page' );
@@ -116,32 +116,25 @@ $odn_list(
 );
 
 $odn_h2( 'header-footer', 'Header and footer layouts' );
-$odn_p( 'There are four header layouts (<strong>Classic</strong>, <strong>Banner</strong>, <strong>Desk Green</strong> and <strong>Image</strong>) and three footer layouts (<strong>Desk Green</strong>, <strong>Paper</strong> and <strong>Banner</strong>). To switch:' );
-$odn_list(
-	array(
-		'In the Site Editor, go to <strong>Templates</strong> and click <strong>Blog Home</strong>.',
-		'Click your header or footer in the preview to select it.',
-		'In the toolbar that appears above it, click <strong>⋮ (Options)</strong>, then <strong>Replace</strong>.',
-		'Choose a layout and click <strong>Save</strong>.',
-	),
-	true
-);
-$odn_p( '<strong>Each template has its own header and footer, so repeat this for every template you want to match.</strong> Blog Home is your front page. The others visitors see most are <strong>Single Posts</strong> (stories), <strong>Pages</strong>, <strong>All Archives</strong>, <strong>Search Results</strong> and <strong>Page: 404</strong>. If you use the Landing, Page without title or Wide page layouts, change those too.' );
+$odn_p( 'Go to <strong>Appearance → Header &amp; Footer</strong>, choose a layout for each, and click <strong>Save Changes</strong>. Your choice applies to every page of your site at once. Visitors may keep seeing the old layout for a few minutes.' );
+$odn_p( 'There are four header layouts (<strong>Classic</strong>, <strong>Banner</strong>, <strong>Desk Green</strong> and <strong>Image</strong>) and three footer layouts (<strong>Desk Green</strong>, <strong>Paper</strong> and <strong>Banner</strong>). Their colours follow the style you picked under <a href="#styles">Colours and fonts</a>.' );
+$odn_p( 'Use this screen rather than the <strong>Replace</strong> option in the Site Editor: this setting decides the layout for every template, so a layout swapped there won’t stick.' );
 $odn_h3( 'Changing what’s inside a layout' );
-$odn_p( 'Select the header or footer and click <strong>Edit original</strong> in the toolbar. Now you can move, restyle, add or remove what’s inside it. These edits apply everywhere that layout is used, in every template.' );
+$odn_p( 'On the same screen, click <strong>Edit the … layout</strong> below your choice. Now you can move, restyle, add or remove what’s inside it, then click <strong>Save</strong>. Each layout keeps your edits if you switch away and come back.' );
 
 $odn_h2( 'header-image', 'Your header image' );
 $odn_list(
 	array(
-		'Switch to the <strong>Header – Image</strong> layout, as above.',
-		'Select the header and click <strong>Edit original</strong>.',
+		'Go to <strong>Appearance → Header &amp; Footer</strong>, choose the <strong>Image</strong> header and click <strong>Save Changes</strong>.',
+		'Click <strong>Edit the Image layout</strong>.',
 		'Click the image. Then click the leftmost toolbar button, <strong>Select parent block: Cover</strong>.',
-		'Click <strong>Replace</strong> in the toolbar, then <strong>Upload</strong> or <strong>Open Media Library</strong>. A wide image works best.',
+		'Click <strong>Replace</strong> in the toolbar, then <strong>Upload</strong> or <strong>Open Media Library</strong>. A wide image, about 2,000 pixels across, works best.',
+		'In the sidebar, set <strong>Resolution</strong> to <strong>Full Size</strong>, so the image stays sharp across wide screens.',
 		'Click <strong>Save</strong>.',
 	),
 	true
 );
-$odn_p( 'With the Cover block selected, its sidebar settings control the height, and the colour and strength of the overlay. A stronger overlay helps your title stay readable over a busy photo.' );
+$odn_p( 'With the Cover block still selected, its sidebar settings also control the height, and the colour and strength of the overlay. A stronger overlay helps your title stay readable over a busy photo.' );
 
 $odn_h2( 'menu', 'Your menu' );
 $odn_p( 'Your menu starts by listing every published page. To change that, go to <strong>Navigation</strong> in the Site Editor, click <strong>⋮</strong> at the top of the sidebar and choose <strong>Edit</strong>. You can then add links with the <strong>+</strong> button, or drag items to reorder them.' );

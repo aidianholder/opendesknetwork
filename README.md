@@ -46,8 +46,9 @@ them after major WordPress updates.
 
 - **Header layouts:** Classic, Banner (torn yellow edge), Desk Green, Image.
 - **Footer layouts:** Desk Green, Paper, Banner.
-- Swapping a layout (toolbar **⋮ → Replace**) changes one template at a time.
-  **Edit original** changes that layout everywhere it's used.
+- **Appearance → Header & Footer** (`themes/odn/inc/layouts.php`) applies one
+  layout to every template. Once a site has saved it, it overrides any per-template
+  swap made with **Replace** in the Site Editor.
 - **Style variations:** Default (yellow), Press Red, Ink (dark), Newsroom Grey.
 - **Additional CSS:** Styles → ⋮ → Additional CSS. Saved in that site only.
 - **Block styles:** Torn edge (group, cover), Wide caps (paragraph, heading),
@@ -68,6 +69,13 @@ in DNS), since there's no wildcard.
 
 Other commands: `wp odn publisher list`, `wp odn publisher sync-roles`,
 `wp odn setup main-site` (idempotent main-site setup: logo, home page, header).
+
+## Uploads
+
+New environments raise the per-file upload limit to 10 MB once, on first request
+(`ODN_UPLOAD_LIMIT_KB` in `mu-plugins/odn-network/sites.php`). After that, change
+it under **Network Admin → Settings → Max upload file size**. The Publisher guide
+always shows the current limit.
 
 ## Local development
 

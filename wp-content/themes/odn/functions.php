@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require get_theme_file_path( 'inc/layouts.php' );
+
 /**
  * Theme supports and editor styles.
  */

@@ -7,6 +7,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Largest upload per file, in KB. Phone photos often run to several MB.
+const ODN_UPLOAD_LIMIT_KB = 10240;
+
 /**
  * Sets up a freshly created site: Publisher role, network theme, and the
  * site's owner as its Publisher rather than an Administrator.
@@ -56,6 +59,22 @@ function odn_remove_default_content() {
 		wp_delete_post( $sample->ID, true );
 	}
 }
+
+/**
+ * Raises the network's upload limit from the multisite default, once per
+ * environment. Network admins can change it afterwards under Network Admin →
+ * Settings → Max upload file size.
+ */
+function odn_maybe_raise_upload_limit() {
+	if ( get_site_option( 'odn_upload_limit_applied' ) ) {
+		return;
+	}
+	update_site_option( 'odn_upload_limit_applied', 1 );
+	if ( (int) get_site_option( 'fileupload_maxk', 0 ) < ODN_UPLOAD_LIMIT_KB ) {
+		update_site_option( 'fileupload_maxk', ODN_UPLOAD_LIMIT_KB );
+	}
+}
+add_action( 'init', 'odn_maybe_raise_upload_limit', 1 );
 
 /**
  * Creates a published page from a theme pattern unless one exists at that path.
