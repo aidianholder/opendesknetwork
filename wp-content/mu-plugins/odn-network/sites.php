@@ -58,6 +58,75 @@ function odn_remove_default_content() {
 }
 
 /**
+ * Creates a published page from a theme pattern unless one exists at that path.
+ *
+ * @param string $slug     Page slug.
+ * @param string $title    Page title.
+ * @param string $pattern  Pattern slug for the content.
+ * @param string $template Page template slug.
+ * @return int|WP_Error Page ID.
+ */
+function odn_ensure_page( $slug, $title, $pattern, $template ) {
+	$page = get_page_by_path( $slug );
+	if ( $page ) {
+		return $page->ID;
+	}
+
+	$owner = get_user_by( 'email', get_option( 'admin_email' ) );
+	$id    = wp_insert_post(
+		array(
+			'post_type'    => 'page',
+			'post_status'  => 'publish',
+			'post_author'  => $owner ? $owner->ID : 0,
+			'post_title'   => $title,
+			'post_name'    => $slug,
+			'post_content' => sprintf( '<!-- wp:pattern {"slug":"%s"} /-->', $pattern ),
+		),
+		true
+	);
+	if ( ! is_wp_error( $id ) ) {
+		update_post_meta( $id, '_wp_page_template', $template );
+	}
+	return $id;
+}
+
+/**
+ * Adds the publisher guide to the main site on the first request after a deploy.
+ *
+ * Runs once per environment, tracked by an option, so a deleted page stays deleted.
+ */
+function odn_maybe_add_publisher_guide() {
+	if ( ! is_main_site() || get_stylesheet() !== ODN_DEFAULT_THEME || get_option( 'odn_publisher_guide_added' ) ) {
+		return;
+	}
+	update_option( 'odn_publisher_guide_added', 1 );
+	odn_ensure_page( 'publisher-guide', 'Publisher guide', 'odn/page-publisher-guide', 'page-no-title' );
+}
+add_action( 'init', 'odn_maybe_add_publisher_guide', 20 );
+
+/**
+ * Links the publisher guide from every site's dashboard.
+ */
+function odn_add_guide_dashboard_box() {
+	add_meta_box(
+		'odn_publisher_guide',
+		__( 'Publisher guide', 'odn' ),
+		function () {
+			printf(
+				'<p>%s</p><p><a class="button" href="%s">%s</a></p>',
+				esc_html__( 'How to publish, change your layouts, colours and header image, and add custom CSS.', 'odn' ),
+				esc_url( get_home_url( get_main_site_id(), '/publisher-guide/' ) ),
+				esc_html__( 'Open the guide', 'odn' )
+			);
+		},
+		'dashboard',
+		'side',
+		'high'
+	);
+}
+add_action( 'wp_dashboard_setup', 'odn_add_guide_dashboard_box' );
+
+/**
  * Lists the network's publisher sites (every public site except the main one).
  *
  * @param int $number Maximum sites to return.

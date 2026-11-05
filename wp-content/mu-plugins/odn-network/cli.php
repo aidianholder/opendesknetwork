@@ -176,7 +176,7 @@ class ODN_Setup_Command {
 
 	/**
 	 * Sets up the network's main site: name, logo, home page with the publisher
-	 * directory, About and Join pages, main menu, and a logo-only header. Safe
+	 * directory, About, Join and Publisher guide pages, main menu, and a logo-only header. Safe
 	 * to run more than once.
 	 *
 	 * ## EXAMPLES
@@ -230,6 +230,8 @@ class ODN_Setup_Command {
 
 		$about_id = $this->ensure_page( 'about', 'About', 'odn/page-about', 'page-no-title' );
 		$join_id  = $this->ensure_page( 'join', 'Join', 'odn/page-join', 'page-no-title' );
+		$this->ensure_page( 'publisher-guide', 'Publisher guide', 'odn/page-publisher-guide', 'page-no-title' );
+		update_option( 'odn_publisher_guide_added', 1 );
 
 		// Main menu. Navigation blocks without a ref fall back to the newest menu.
 		if ( ! get_page_by_path( 'main-menu', OBJECT, 'wp_navigation' ) ) {
@@ -285,25 +287,14 @@ class ODN_Setup_Command {
 	 * @return int Page ID.
 	 */
 	private function ensure_page( $slug, $title, $pattern, $template ) {
-		$page = get_page_by_path( $slug );
-		if ( $page ) {
-			return $page->ID;
-		}
-		$id = wp_insert_post(
-			array(
-				'post_type'    => 'page',
-				'post_status'  => 'publish',
-				'post_title'   => $title,
-				'post_name'    => $slug,
-				'post_content' => sprintf( '<!-- wp:pattern {"slug":"%s"} /-->', $pattern ),
-			),
-			true
-		);
+		$existed = (bool) get_page_by_path( $slug );
+		$id      = odn_ensure_page( $slug, $title, $pattern, $template );
 		if ( is_wp_error( $id ) ) {
 			WP_CLI::error( $id );
 		}
-		update_post_meta( $id, '_wp_page_template', $template );
-		WP_CLI::log( "Created {$title} page (#{$id})." );
+		if ( ! $existed ) {
+			WP_CLI::log( "Created {$title} page (#{$id})." );
+		}
 		return $id;
 	}
 

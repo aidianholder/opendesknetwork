@@ -38,15 +38,19 @@ will show those pages to publishers on their own sites.
 
 ## Publishers can customise (per subdomain)
 
-From **Appearance → Editor**:
+The how-to for journalists is the **Publisher guide** page on the main site
+(`/publisher-guide/`, source in `themes/odn/patterns/page-publisher-guide.php`),
+linked from every site's dashboard. It's created automatically on the first
+request after deploy. Its steps were walked through as a Publisher, so re-check
+them after major WordPress updates.
 
 - **Header layouts:** Classic, Banner (torn yellow edge), Desk Green, Image.
-  Select the header, then **Replace** to swap layouts.
 - **Footer layouts:** Desk Green, Paper, Banner.
-- **Header image:** in the Image header, select the image → **Replace**.
+- Swapping a layout (toolbar **⋮ → Replace**) changes one template at a time.
+  **Edit original** changes that layout everywhere it's used.
 - **Style variations:** Default (yellow), Press Red, Ink (dark), Newsroom Grey.
 - **Additional CSS:** Styles → ⋮ → Additional CSS. Saved in that site only.
-- **Block styles:** Torn edge (group, cover), Wide caps (text, titles),
+- **Block styles:** Torn edge (group, cover), Wide caps (paragraph, heading),
   Thick rule (separator), Framed (image).
 
 ## Adding a journalist
@@ -82,6 +86,10 @@ deploy **deletes** anything in the server's `wp-content` that isn't in the repo,
 except uploads, Pressable's managed files and what `.deployignore` protects.
 Plugins installed from the dashboard live in `wp-content/plugins/`, which
 `.deployignore` protects.
+
+WordPress caches the list of a theme's pattern files by theme version. When you
+add a file to `themes/odn/patterns/`, bump `Version` in `themes/odn/style.css` or
+the new pattern won't load.
 
 Paths in `.deployignore` are neither deployed nor deleted, so never list a path
 the repo ships.
