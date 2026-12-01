@@ -1,0 +1,325 @@
+/* FOIA Bot (Dashboard → FOIA Bot) */
+
+.odn-foia {
+	display: grid;
+	grid-template-columns: 220px minmax(0, 1fr) 300px;
+	gap: 16px;
+	height: calc(100vh - 32px - 110px);
+	min-height: 480px;
+	margin-top: 12px;
+}
+
+.odn-foia > * {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	min-height: 0;
+}
+
+/* Conversations */
+.odn-foia__sidebar {
+	display: flex;
+	flex-direction: column;
+	padding: 12px;
+	overflow: hidden;
+}
+
+.odn-foia__new.button {
+	width: 100%;
+	text-align: center;
+	margin-bottom: 8px;
+}
+
+.odn-foia__chats {
+	margin: 0;
+	overflow-y: auto;
+	flex: 1;
+}
+
+.odn-foia__chats li {
+	display: flex;
+	align-items: center;
+	margin: 0;
+	border-radius: 3px;
+}
+
+.odn-foia__chats li.is-current,
+.odn-foia__chats li:hover {
+	background: #f0f0f1;
+}
+
+.odn-foia__chat {
+	flex: 1;
+	min-width: 0;
+	padding: 7px 8px;
+	border: 0;
+	background: none;
+	text-align: left;
+	cursor: pointer;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: #1d2327;
+}
+
+.odn-foia__chats li.is-current .odn-foia__chat {
+	font-weight: 600;
+}
+
+.odn-foia__delete {
+	border: 0;
+	background: none;
+	color: #8c8f94;
+	cursor: pointer;
+	padding: 4px 8px;
+	font-size: 16px;
+	opacity: 0;
+}
+
+.odn-foia__chats li:hover .odn-foia__delete,
+.odn-foia__delete:focus {
+	opacity: 1;
+}
+
+.odn-foia__delete:hover {
+	color: #b32d2e;
+}
+
+/* Conversation */
+.odn-foia__main {
+	display: flex;
+	flex-direction: column;
+}
+
+.odn-foia__thread {
+	flex: 1;
+	overflow-y: auto;
+	padding: 20px;
+}
+
+.odn-foia__empty {
+	max-width: 560px;
+	margin: 40px auto;
+	color: #50575e;
+}
+
+.odn-foia__msg {
+	max-width: 760px;
+	margin: 0 0 16px;
+	line-height: 1.55;
+}
+
+.odn-foia__msg--user {
+	margin-left: auto;
+	width: fit-content;
+	max-width: 80%;
+	background: #f0f6fc;
+	border-radius: 12px 12px 2px 12px;
+	padding: 10px 14px;
+}
+
+.odn-foia__msg--user .odn-foia__text {
+	white-space: pre-wrap;
+}
+
+.odn-foia__msg--assistant .odn-foia__text > :first-child {
+	margin-top: 0;
+}
+
+.odn-foia__msg.is-error {
+	color: #b32d2e;
+}
+
+.odn-foia__msg.is-thinking {
+	color: #646970;
+	font-style: italic;
+}
+
+.odn-foia__msg.is-thinking .spinner {
+	float: none;
+	margin: 0 8px 0 0;
+	vertical-align: middle;
+}
+
+.odn-foia__text p,
+.odn-foia__preview p {
+	margin: 0 0 0.8em;
+}
+
+.odn-foia__text pre,
+.odn-foia__preview pre {
+	background: #f6f7f7;
+	padding: 8px;
+	overflow-x: auto;
+}
+
+.odn-foia__text blockquote,
+.odn-foia__preview blockquote {
+	border-left: 3px solid #dcdcde;
+	margin: 0 0 0.8em;
+	padding-left: 12px;
+	color: #50575e;
+}
+
+.odn-foia__text ul,
+.odn-foia__text ol,
+.odn-foia__preview ul,
+.odn-foia__preview ol {
+	margin: 0 0 0.8em 1.5em;
+}
+
+.odn-foia__text ul,
+.odn-foia__preview ul {
+	list-style: disc;
+}
+
+.odn-foia__text ol,
+.odn-foia__preview ol {
+	list-style: decimal;
+}
+
+.odn-foia__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 6px;
+}
+
+.odn-foia__chip {
+	border: 1px solid #c3c4c7;
+	background: #f6f7f7;
+	border-radius: 14px;
+	padding: 3px 10px;
+	cursor: pointer;
+}
+
+.odn-foia__chip:hover {
+	border-color: #2271b1;
+	color: #2271b1;
+}
+
+.odn-foia__sources-wrap {
+	margin-top: 6px;
+	font-size: 12px;
+	color: #50575e;
+}
+
+.odn-foia__sources-wrap summary {
+	cursor: pointer;
+}
+
+.odn-foia__sources {
+	margin: 6px 0 0 1.5em;
+}
+
+.odn-foia__sources li {
+	margin-bottom: 2px;
+	word-break: break-word;
+}
+
+.odn-foia__composer {
+	display: flex;
+	gap: 8px;
+	align-items: flex-end;
+	padding: 12px;
+	border-top: 1px solid #dcdcde;
+}
+
+.odn-foia__input {
+	flex: 1;
+	resize: vertical;
+	min-height: 60px;
+}
+
+/* Documents */
+.odn-foia__artifacts {
+	padding: 12px;
+	overflow-y: auto;
+}
+
+.odn-foia__artifacts h2 {
+	margin: 0 0 10px;
+	font-size: 14px;
+}
+
+.odn-foia__artifact {
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	padding: 10px;
+	margin-bottom: 10px;
+	transition: box-shadow 0.3s;
+}
+
+.odn-foia__artifact.is-flash {
+	box-shadow: 0 0 0 2px #2271b1;
+}
+
+.odn-foia__artifact h3 {
+	margin: 0;
+	font-size: 13px;
+}
+
+.odn-foia__meta {
+	margin: 2px 0 6px;
+	font-size: 12px;
+	color: #646970;
+}
+
+.odn-foia__meta:empty {
+	display: none;
+}
+
+.odn-foia__downloads {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 6px 0;
+}
+
+.odn-foia__artifact summary {
+	cursor: pointer;
+	font-size: 12px;
+	color: #2271b1;
+}
+
+.odn-foia__preview {
+	margin-top: 8px;
+	padding: 10px;
+	background: #fcfcfc;
+	border: 1px solid #f0f0f1;
+	font-family: Georgia, "Times New Roman", serif;
+	font-size: 13px;
+	max-height: 420px;
+	overflow-y: auto;
+}
+
+.odn-foia__preview h3,
+.odn-foia__preview h4,
+.odn-foia__preview h5 {
+	font-size: 14px;
+}
+
+@media (max-width: 1100px) {
+	.odn-foia {
+		grid-template-columns: 180px minmax(0, 1fr);
+		height: auto;
+	}
+
+	.odn-foia__main {
+		height: 70vh;
+	}
+
+	.odn-foia__artifacts {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (max-width: 782px) {
+	.odn-foia {
+		grid-template-columns: 1fr;
+	}
+
+	.odn-foia__sidebar {
+		max-height: 200px;
+	}
+}
