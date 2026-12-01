@@ -9,7 +9,7 @@ This repo holds only the custom code. It maps onto `wp-content/`:
 ```
 wp-content/
   mu-plugins/odn-network.php      network rules (always on, can't be disabled)
-  mu-plugins/odn-network/         roles, new-site defaults, blocks, WP-CLI
+  mu-plugins/odn-network/         roles, new-site defaults, blocks, WP-CLI, FOIA Bot
   themes/odn/                     the block theme
 .deployignore                     server paths Pressable deploys must leave alone
 bin/link-local.sh                 links this repo into the Local site
@@ -76,6 +76,38 @@ New environments raise the per-file upload limit to 10 MB once, on first request
 (`ODN_UPLOAD_LIMIT_KB` in `mu-plugins/odn-network/sites.php`). After that, change
 it under **Network Admin → Settings → Max upload file size**. The Publisher guide
 always shows the current limit.
+
+## FOIA Bot
+
+**FOIA Bot** (admin menu, every site, anyone who can write posts) is a public
+records assistant. It explains records law, finds custodians, and drafts request
+letters that reporters download as Word, Markdown or text. It uses the OpenAI
+Responses API with web search. Code: `mu-plugins/odn-network/foia-bot.php` and
+`mu-plugins/odn-network/foia-bot/`. Its instructions are `foia-bot/prompt.md`.
+
+The OpenAI key lives only on the server. The browser talks to this site's REST
+API (`odn/v1/foia-bot/…`), which calls OpenAI. Never put the key in this repo.
+Add it to each environment's `wp-config.php` (outside `wp-content/`, so deploys
+never touch it):
+
+```php
+define( 'ODN_OPENAI_API_KEY', 'sk-...' );
+// Optional:
+define( 'ODN_FOIA_BOT_MODEL', 'gpt-6.2-astra' );    // any Responses API model with web search
+define( 'ODN_FOIA_BOT_HOURLY_LIMIT', 40 );           // messages per user per hour (super admins exempt)
+define( 'ODN_FOIA_BOT_VECTOR_STORE_IDS', 'vs_...' ); // knowledge base, see foia-bot/knowledge.php
+```
+
+Or set the `OPENAI_API_KEY` environment variable on the server instead.
+
+Conversations and documents are private posts on each site (`odn_foia_chat`,
+`odn_foia_artifact`), visible only to the user who made them. OpenAI also keeps
+each conversation for a limited time so follow-ups have context; once it expires,
+the bot resends the conversation from WordPress.
+
+To add a knowledge base (RAG) later, see the comments in `foia-bot/knowledge.php`:
+either point it at an OpenAI vector store, or hook `odn_foia_bot_context` to
+supply passages from your own embeddings.
 
 ## Local development
 
