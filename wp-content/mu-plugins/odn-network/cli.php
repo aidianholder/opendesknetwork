@@ -176,7 +176,7 @@ class ODN_Setup_Command {
 
 	/**
 	 * Sets up the network's main site: name, logo, home page with the publisher
-	 * directory, About, Join and Publisher guide pages, main menu, and a logo-only header. Safe
+	 * directory, About, Our Values, Join and Publisher guide pages, main menu, and a logo-only header. Safe
 	 * to run more than once.
 	 *
 	 * ## EXAMPLES
@@ -232,11 +232,12 @@ class ODN_Setup_Command {
 		$join_id  = $this->ensure_page( 'join', 'Join', 'odn/page-join', 'page-no-title' );
 		$this->ensure_page( 'publisher-guide', 'Publisher guide', 'odn/page-publisher-guide', 'page-no-title' );
 		update_option( 'odn_publisher_guide_added', 1 );
+		$values_id = $this->ensure_page( 'values', 'Our Values', 'odn/page-values', 'page-no-title' );
 
 		// Main menu. Navigation blocks without a ref fall back to the newest menu.
 		if ( ! get_page_by_path( 'main-menu', OBJECT, 'wp_navigation' ) ) {
 			$links = '';
-			foreach ( array( $about_id, $join_id ) as $page_id ) {
+			foreach ( array( $about_id, $values_id, $join_id ) as $page_id ) {
 				$links .= sprintf(
 					'<!-- wp:navigation-link {"label":"%s","type":"page","id":%d,"url":"%s","kind":"post-type"} /-->',
 					esc_attr( get_the_title( $page_id ) ),
@@ -257,6 +258,8 @@ class ODN_Setup_Command {
 			);
 			WP_CLI::log( "Created main menu (#{$nav_id})." );
 		}
+		odn_add_page_to_main_menu( $values_id, $about_id );
+		update_option( 'odn_values_added', 1 );
 
 		// The logo already spells the name, so the main site's header shows the logo alone.
 		$this->save_template_part(
