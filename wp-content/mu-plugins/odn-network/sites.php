@@ -124,6 +124,64 @@ function odn_maybe_add_publisher_guide() {
 add_action( 'init', 'odn_maybe_add_publisher_guide', 20 );
 
 /**
+ * Adds a page link to the main site's main menu unless it's already there.
+ *
+ * @param int $page_id  Page to link.
+ * @param int $after_id Page whose link the new one goes after; appended if not found.
+ */
+function odn_add_page_to_main_menu( $page_id, $after_id = 0 ) {
+	$nav = get_page_by_path( 'main-menu', OBJECT, 'wp_navigation' );
+	if ( ! $nav || ! $page_id || preg_match( '/"id":' . (int) $page_id . '\b/', $nav->post_content ) ) {
+		return;
+	}
+
+	$link = sprintf(
+		'<!-- wp:navigation-link {"label":"%s","type":"page","id":%d,"url":"%s","kind":"post-type"} /-->',
+		esc_attr( get_the_title( $page_id ) ),
+		$page_id,
+		esc_url( get_permalink( $page_id ) )
+	);
+
+	$content = $nav->post_content;
+	$pattern = '/<!-- wp:navigation-link \{[^}]*"id":' . (int) $after_id . '\b[^}]*\} \/-->/';
+	if ( $after_id && preg_match( $pattern, $content, $m, PREG_OFFSET_CAPTURE ) ) {
+		$at      = $m[0][1] + strlen( $m[0][0] );
+		$content = substr( $content, 0, $at ) . $link . substr( $content, $at );
+	} else {
+		$content .= $link;
+	}
+
+	wp_update_post(
+		wp_slash(
+			array(
+				'ID'           => $nav->ID,
+				'post_content' => $content,
+			)
+		)
+	);
+}
+
+/**
+ * Adds the Our Values page, and its main menu link after About, to the main site
+ * on the first request after a deploy.
+ *
+ * Runs once per environment, tracked by an option, so a deleted page stays deleted.
+ */
+function odn_maybe_add_values_page() {
+	if ( ! is_main_site() || get_stylesheet() !== ODN_DEFAULT_THEME || get_option( 'odn_values_added' ) ) {
+		return;
+	}
+	update_option( 'odn_values_added', 1 );
+	$values_id = odn_ensure_page( 'values', 'Our Values', 'odn/page-values', 'page-no-title' );
+	if ( is_wp_error( $values_id ) ) {
+		return;
+	}
+	$about = get_page_by_path( 'about' );
+	odn_add_page_to_main_menu( $values_id, $about ? $about->ID : 0 );
+}
+add_action( 'init', 'odn_maybe_add_values_page', 20 );
+
+/**
  * Links the publisher guide from every site's dashboard.
  */
 function odn_add_guide_dashboard_box() {
